@@ -226,16 +226,21 @@ module.exports = plugin.defineWindow((ctx) => {
       ),
   })
 
-  // Matching chip at the end of the titlebar (kept there in side-tabs layout too).
-  ctx.AddTitlebarItem({
-    id: "chip",
-    alwaysInTitlebar: true,
-    show: () => ({
-      label: current.label,
-      icon: "ginkgo",
-      title: `Ginkgo Peak — DeepSeek ${current.mode} · switches to ${current.target} in ${current.countdown}`,
-    }),
-    run: showStatus,
+  // Matching pill at the end of the titlebar, in both Top-Tabs and Side-Tabs layouts.
+  // AddTitlebarItem would give us the host's hardcoded blue-tinted pill with no tone control,
+  // so the pill is drawn through the titlebar.end slot instead and can stay green / yellow.
+  ctx.AddSlot({
+    id: "titlebar-chip",
+    at: "titlebar.end",
+    render: (view) =>
+      view.Memo("ginkgo-peak-titlebar", current.label, () =>
+        ui.pill({
+          text: current.label,
+          icon: "ginkgo",
+          tone: current.peak ? "warning" : "success",
+          onPress: showStatus,
+        }),
+      ),
   })
 
   // Command palette entry + /ginkgo slash command.

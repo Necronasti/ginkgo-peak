@@ -1,6 +1,6 @@
 id = "ginkgo-peak"
 name = "Ginkgo Peak"
-version = "1.0.0"
+version = "1.0.1"
 contract = "1.22"
 entry = "init.js"
 description = "DeepSeek API peak/off-peak pricing chip for the OpenCode Desktop session header and title bar, with a live countdown to the next rate switch."

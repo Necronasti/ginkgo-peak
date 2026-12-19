@@ -15,7 +15,7 @@ Click the pill in the session header for a live countdown to the next rate switc
 
 - **Session header pill** — sits beside the *Toggle session context* button; green with `x0.5` off-peak, yellow with `PEAK` during peak hours.
 - **Details card** — click the pill for the current UTC time, the countdown to the next switch, the next rate, and a plain-language schedule.
-- **Titlebar chip** — shows the same leaf + rate in the titlebar; click it for a toast with the current status and countdown.
+- **Titlebar pill** — a matching green/yellow leaf + rate at the end of the titlebar, in both Top-Tabs and Side-Tabs layouts; click it for a toast with the current status and countdown.
 - **Command palette + `/ginkgo`** — run *Ginkgo Peak: peak status* or type `/ginkgo`.
 - **Settings status row** — a live pill in **Settings → Extensions → Plugins**.
 - **Nothing to configure** — no network requests, no API key, no telemetry, and no host capabilities.
@@ -36,7 +36,7 @@ The schedule follows [DeepSeek's API pricing docs](https://api-docs.deepseek.com
 
 ## Install
 
-Requires an OpenCode Desktop build with GUI plugin support (plugin contract `1.22`; tested on OpenCode Desktop `2.6.4` on Windows).
+Requires an OpenCode Desktop build with GUI plugin support (plugin contract `1.22`; tested on OpenCode Desktop `2.6.5` on Windows).
 
 ### Option A — git clone
 
@@ -81,7 +81,7 @@ Trust is tied to a hash of the plugin's files, so OpenCode may ask you to approv
 | Where | What it does |
 |---|---|
 | Session header pill | Click to toggle the details card |
-| Titlebar chip | Click to show a toast with the current status and countdown |
+| Titlebar pill | Click to show a toast with the current status and countdown |
 | Chat: `/ginkgo` | Show the status toast |
 | Command palette: *Ginkgo Peak: peak status* | Show the status toast |
 | Settings → Extensions → Plugins | Live status pill with countdown |
@@ -123,7 +123,8 @@ The test file mocks the plugin host and checks:
 - peak/off-peak decisions at window boundaries (01:00, 04:00, 06:00, 10:00 UTC) and across weekends;
 - the header memo only rebuilding when `x0.5` / `PEAK` flips (not every countdown tick);
 - the popover anchor surviving `view.Memo`, and the card's surface, border, shadow and width;
-- titlebar, toast, command and settings contributions.
+- the colored `titlebar.end` pill (green `x0.5` off-peak, yellow `PEAK` at peak) and its memo stability;
+- toast, command and settings contributions.
 
 ```text
 ginkgo-peak/

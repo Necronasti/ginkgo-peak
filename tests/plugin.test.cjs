@@ -104,7 +104,7 @@ function check(name, cond) {
 
 // --- Plugin metadata and icon ---
 const toml = fs.readFileSync(path.join(root, "plugin.toml"), "utf8")
-check("manifest declares ginkgo-peak 1.0.0 on contract 1.22", /id = "ginkgo-peak"/.test(toml) && /version = "1.0.0"/.test(toml) && /contract = "1\.22"/.test(toml))
+check("manifest declares ginkgo-peak 1.0.1 on contract 1.22", /id = "ginkgo-peak"/.test(toml) && /version = "1\.0\.1"/.test(toml) && /contract = "1\.22"/.test(toml))
 check("manifest declares no capabilities", !/capabilities/.test(toml))
 const svg = fs.readFileSync(path.join(root, "icons", "ginkgo.svg"), "utf8")
 check("ginkgo icon uses currentColor and has no fixed fills", /fill="currentColor"/.test(svg) && !/fill="#|fill="rgb|fill="[a-z]+"/.test(svg.replace(/fill="currentColor"/g, "")))
@@ -197,23 +197,56 @@ check(
   pill.props.text === "x0.5" && JSON.stringify(tree(contributions.popover.render(view, {}))).includes("2d 15h 0m"),
 )
 
-// --- Titlebar, command, settings ---
-const bar = contributions.titlebar.show()
-check("titlebar chip kept with ginkgo icon", bar.icon === "ginkgo" && (bar.label === "x0.5" || bar.label === "PEAK"))
-check("titlebar tooltip carries the Ginkgo Peak brand", /^Ginkgo Peak — DeepSeek/.test(bar.title))
-contributions.titlebar.run()
+// --- Titlebar slot, command, settings ---
+const barSlot = contributions["slot:titlebar.end"]
+check(
+  "titlebar pill comes from the titlebar.end slot, not the host's blue AddTitlebarItem",
+  barSlot && barSlot.at === "titlebar.end" && !contributions.titlebar,
+)
+
+// Friday 10:00 UTC = off-peak (state left by the previous check).
+let barPill = findPill(barSlot.render(view, {}))
+const barVersionBefore = memoCalls.filter((c) => c.key === "ginkgo-peak-titlebar").pop().version
+check(
+  "off-peak titlebar pill is green x0.5 with the ginkgo icon",
+  barPill && barPill.ui === "pill" && barPill.props.text === "x0.5" && barPill.props.tone === "success" && barPill.props.icon === "ginkgo",
+)
+at("2026-12-18T10:00:01Z") // one second later: only the countdown changed
+barSlot.render(view, {})
+const barVersionAfter = memoCalls.filter((c) => c.key === "ginkgo-peak-titlebar").pop().version
+check("titlebar memo version ignores countdown ticks", barVersionBefore === "x0.5" && barVersionAfter === "x0.5")
+barPill.props.onPress()
 check(
   "titlebar click shows ginkgo toast",
   toasts.length === 1 && toasts[0].icon === "ginkgo" && /^Ginkgo Peak — /.test(toasts[0].title),
 )
+
+// Monday 01:00 UTC = peak: the titlebar pill and setting row switch to warning/yellow.
+at("2026-12-21T01:00:00Z")
+barPill = findPill(barSlot.render(view, {}))
+check(
+  "peak titlebar pill is yellow PEAK with the ginkgo icon",
+  barPill && barPill.props.text === "PEAK" && barPill.props.tone === "warning" && barPill.props.icon === "ginkgo",
+)
+const peakSetting = findPill(contributions.setting.render(view))
+check(
+  "peak setting renders yellow PEAK pill",
+  peakSetting !== null && peakSetting.props.icon === "ginkgo" && peakSetting.props.tone === "warning" && peakSetting.props.text.startsWith("PEAK"),
+)
+
+// Back to off-peak for the command and settings checks.
+at("2026-12-21T04:00:00Z")
 contributions.command.run()
-check("command shows toast", toasts.length === 2)
+check("command shows toast", toasts.length === 2 && toasts[1].variant === "success")
 check(
   "command id/title/slash",
   contributions.command.title === "Ginkgo Peak: peak status" && contributions.command.slash.name === "ginkgo",
 )
 const settingPill = findPill(contributions.setting.render(view))
-check("setting renders green ginkgo pill", settingPill !== null && settingPill.props.icon === "ginkgo" && settingPill.props.tone === "success")
+check(
+  "setting renders green ginkgo pill",
+  settingPill !== null && settingPill.props.icon === "ginkgo" && settingPill.props.tone === "success",
+)
 check("setting title carries the brand", contributions.setting.title === "Ginkgo Peak status")
 
 ctx._dispose()
