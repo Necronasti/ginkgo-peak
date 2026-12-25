@@ -66,6 +66,19 @@ Use **Code → Download ZIP** on GitHub and extract it so that `plugin.toml`, `i
 
 On Windows that is `C:\Users\<you>\.config\opencode\plugins\ginkgo-peak\`.
 
+### Option C — register a folder in `opencode.jsonc`
+
+Folders directly inside `~/.config/opencode/plugins/` are discovered automatically. If you keep Ginkgo Peak somewhere else, add its folder to the `plugins` array in `~/.config/opencode/opencode.jsonc` instead:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": ["./plugins/ginkgo-peak"]
+}
+```
+
+Relative paths resolve from the config file that contains them; absolute paths (for example `"C:/Users/<you>/src/ginkgo-peak"`) work too.
+
 ### Enable and trust
 
 1. Reload or restart OpenCode Desktop.
